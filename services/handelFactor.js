@@ -29,8 +29,8 @@ exports.getOne = (Model, populationOpt) =>
 exports.getAll = (Model, modelName = "") =>
   asyncHandler(async (req, res) => {
     let filter = {};
-    if (req.filterObj) {
-      filter = req.filterObj;
+    if (req.filterObject) {
+      filter = req.filterObject;
     }
     // Build query
     const documentsCounts = await Model.countDocuments();
@@ -51,18 +51,19 @@ exports.getAll = (Model, modelName = "") =>
   });
 exports.updateOne = (Model) =>
   asyncHandler(async (req, res, next) => {
-    const document = await Model.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-    });
+    const document = await Model.findById(req.params.id);
     if (!document) {
       return next(
         new ApiError(`No document for this id ${req.params.id}`, 404)
       );
     }
-    // Trigger "save" event when update document
-    document.save();
+
+    Object.assign(document, req.body); // تحديث القيم يدويًا
+    await document.save(); // الآن بيمر على middleware
+
     res.status(200).json({ data: document });
   });
+
 exports.deleteOne = (Model) =>
   asyncHandler(async (req, res, next) => {
     const { id } = req.params;
@@ -72,6 +73,10 @@ exports.deleteOne = (Model) =>
       return next(new ApiError(`No document for this id ${id}`, 404));
     }
     // Trigger "remove" event when remove document
-    document.remove();
-    res.status(204).send({ message: "Delete Success" });
+    // document.remove();
+    await document.deleteOne();
+    res.status(204).json({
+      status: "success",
+      message: "تم الحذف بنجاح ✅",
+    });
   });

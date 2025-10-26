@@ -84,7 +84,7 @@ exports.protect = asyncHandler(async (req, res, next) => {
 });
 
 // @desc    Authorization (User Permissions)
-// ["admin", "manager"]
+// ["admin", "user"]
 
 exports.allowedTo = (...roles) =>
   asyncHandler(async (req, res, next) => {
